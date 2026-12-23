@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DBA 미국 주급 달력</title>
+<meta name="description" content="미국 DBA 법정 시급 기준 주급 달력. 근무시간을 입력하면 주급과 세후 실수령액을 자동으로 계산합니다.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0B63CE">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DBA 주급">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F1F3F6;
+  --fill-hover: #E6E9EE;
+  --text: #111214;
+  --quiet: #666C75;
+  --faint: #98A0AB;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent: #0B63CE;
+  --accent-bg: rgba(11, 99, 206, 0.10);
+  --ot: #C25E00;
+  --ot-bg: rgba(217, 119, 6, 0.13);
+  --ok: #0E7A46;
+  --ok-bg: rgba(14, 122, 70, 0.11);
+  --bad: #C9302C;
+  --bad-bg: rgba(201, 48, 44, 0.10);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --radius-card: 20px;
+  --radius-sm: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgba(255, 255, 255, 0.075);
+    --fill-hover: rgba(255, 255, 255, 0.13);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #787F8C;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent: #68B0FF;
+    --accent-bg: rgba(104, 176, 255, 0.16);
+    --ot: #FFB054;
+    --ot-bg: rgba(255, 176, 84, 0.16);
+    --ok: #5BD89B;
+    --ok-bg: rgba(91, 216, 155, 0.15);
+    --bad: #FF7B76;
+    --bad-bg: rgba(255, 123, 118, 0.16);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
+}
+/* Theme override & large text (like 한눈공수) */
+html[data-theme="dark"] {
+  --ground: #101114; --card: #1B1D22; --fill: rgba(255,255,255,0.075);
+  --fill-hover: rgba(255,255,255,0.13); --text: #F4F5F7; --quiet: #B0B5C0;
+  --faint: #787F8C; --key: #F4F5F7; --on-key: #111214;
+  --accent: #68B0FF; --accent-bg: rgba(104,176,255,0.16);
+  --ot: #FFB054; --ot-bg: rgba(255,176,84,0.16);
+  --ok: #5BD89B; --ok-bg: rgba(91,216,155,0.15);
+  --bad: #FF7B76; --bad-bg: rgba(255,123,118,0.16);
+  --shadow: 0 12px 36px rgba(0,0,0,0.45);
+}
+html[data-theme="light"] {
+  --ground: #F6F7F9; --card: #FFFFFF; --fill: #F1F3F6; --fill-hover: #E6E9EE;
+  --text: #111214; --quiet: #666C75; --faint: #98A0AB; --key: #111214; --on-key: #FFFFFF;
+  --accent: #0B63CE; --accent-bg: rgba(11,99,206,0.10);
+  --ot: #C25E00; --ot-bg: rgba(217,119,6,0.13);
+  --ok: #0E7A46; --ok-bg: rgba(14,122,70,0.11);
+  --bad: #C9302C; --bad-bg: rgba(201,48,44,0.10);
+  --shadow: 0 8px 28px rgba(0,0,0,0.14);
+}
+html.big-text .hero-val { font-size: 38px; }
+html.big-text .day-hrs { font-size: 14.5px; }
+html.big-text .day-num { font-size: 13px; }
+html.big-text .wr-range, html.big-text .wr-net { font-size: 17px; }
+html.big-text .stat-v { font-size: 16.5px; }
+html.big-text .nav-btn { font-size: 14.5px; }
+.head-actions { display: flex; align-items: center; gap: 6px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+body {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.rate-pill {
+  background: var(--fill);
+  color: var(--text);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.rate-pill:active { transform: scale(0.97); }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  margin-bottom: 12px;
+}
+.hero-label {
+  font-size: 13px;
+  color: var(--quiet);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hero-val {
+  margin: 6px 0 2px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.hero-krw {
+  font-size: 13.5px;
+  color: var(--quiet);
+  margin-bottom: 14px;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat-box {
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  padding: 10px 10px;
+}
+.stat-k {
+  font-size: 11.5px;
+  color: var(--quiet);
+  margin-bottom: 3px;
+}
+.stat-v {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.stat-v.ot { color: var(--ot); }
+.stat-v.accent { color: var(--accent); }
+.stat-v.bad { color: var(--bad); }
+
+/* Month Switcher */
+.month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.month-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.icon-btn:active { transform: scale(0.95); background: var(--fill-hover); }
+
+.dow-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--quiet);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.dow-row .sat { color: var(--accent); }
+.dow-row .sun { color: var(--bad); }
+
+.week-block {
+  margin-bottom: 12px;
+}
+.week-block:last-child { margin-bottom: 0; }
+.week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--quiet);
+  padding: 4px 2px 6px;
+  gap: 8px;
+}
+.week-head strong {
+  color: var(--text);
+  font-size: 12.5px;
+}
+.week-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge.ot { background: var(--ot-bg); color: var(--ot); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.accent { background: var(--accent-bg); color: var(--accent); }
+
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.day-cell {
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.12s ease-out;
+}
+.day-cell:active { transform: scale(0.95); }
+.day-cell.other-month { opacity: 0.45; }
+.day-cell.has-work { background: var(--accent-bg); }
+.day-cell.has-long { background: var(--ot-bg); }
+.day-cell.is-today { box-shadow: inset 0 0 0 2px var(--key); }
+.day-num {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.day-num.sat { color: var(--accent); }
+.day-num.sun { color: var(--bad); }
+.day-hrs {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--faint);
+  line-height: 1.1;
+}
+.day-cell.has-work .day-hrs { color: var(--accent); }
+.day-cell.has-long .day-hrs { color: var(--ot); }
+
+.week-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.week-foot .net {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Ledger table */
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.chip-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip {
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.chip:active { transform: scale(0.96); }
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  cursor: pointer;
+}
+.export-btn:active { transform: scale(0.96); }
+
+.week-row-card {
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px;
+  margin-bottom: 8px;
+}
+.week-row-card:last-child { margin-bottom: 0; }
+.wr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.wr-range {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.wr-net {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ok);
+}
+.wr-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 12px;
+}
+.wr-item span {
+  display: block;
+  color: var(--quiet);
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+.wr-item strong {
+  font-weight: 700;
+}
+.wr-item strong.ot { color: var(--ot); }
+
+/* Settings */
+.field {
+  margin-bottom: 14px;
+}
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.field .hint {
+  display: block;
+  font-size: 12px;
+  color: var(--quiet);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+.input {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 14px;
+  outline: none;
+}
+.input:focus {
+  box-shadow: inset 0 0 0 2px var(--key);
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.btn-primary {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--key);
+  color: var(--on-key);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary:active { transform: scale(0.98); }
+.btn-danger {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-danger:active { transform: scale(0.98); }
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Bottom nav */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--card);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  box-shadow: 0 -1px 0 rgba(0,0,0,0.06);
+  display: flex;
+  justify-content: center;
+  z-index: 20;
+}
+.nav-inner {
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.nav-btn {
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  border-radius: 14px;
+  min-height: 50px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.nav-btn.active {
+  background: var(--fill);
+  color: var(--text);
+}
+.nav-btn:active { transform: scale(0.96); }
+
+/* Bottom Sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sheet-title {
+  font-size: 18px;
+  font-weight: 800;
+}
+.hour-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.hour-chip {
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hour-chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.hour-chip.zero {
+  color: var(--bad);
+}
+.hour-chip.zero.active {
+  background: var(--bad);
+  color: #FFFFFF;
+}
+.hour-chip:active { transform: scale(0.95); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.empty {
+  text-align: center;
+  color: var(--quiet);
+  font-size: 14px;
+  padding: 24px 8px;
+}
+.view { display: none; }
+.view.active { display: block; }
+
+/* Home screen install banner (elder-friendly, high contrast) */
+.install-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: #0B63CE;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(11, 99, 206, 0.28);
+}
+.install-banner:active { transform: scale(0.985); background: #0A56B4; }
+html.standalone .install-banner { display: none; }
+
+/* Install guide sheet (large, plain words) */
+.guide-sheet .sheet-title { font-size: 22px; }
+.guide-lead {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text);
+}
+.guide-warn {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ot-bg);
+  color: var(--ot);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+.guide-steps {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.guide-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 14px 14px;
+  border-radius: 14px;
+  background: var(--fill);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.guide-steps li:last-child { margin-bottom: 0; }
+.guide-steps .num {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.guide-steps b { font-weight: 800; }
+.guide-tip {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--quiet);
+}
+html.big-text .guide-lead { font-size: 19px; }
+html.big-text .guide-warn { font-size: 20px; }
+html.big-text .guide-steps li { font-size: 19px; }
+
+.privacy-note {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1 class="title">DBA 미국 주급 달력</h1>
+      <p class="subtitle" id="headerSubtitle">주 40시간 기준 · 초과근무 자동 계산</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="rate-pill" id="bigTextBtn" aria-label="큰 글씨">가+</button>
+      <button type="button" class="rate-pill" id="themeBtn" aria-label="화면 테마">자동</button>
+    </div>
+  </div>
+
+  <button type="button" class="install-banner" id="installBtn" aria-label="홈 화면에 추가">📲 홈 화면에 추가</button>
+
+  <!-- TAB 1: CALENDAR -->
+  <section class="view active" id="view-calendar">
+    <div class="card">
+      <div class="hero-label">
+        <span id="monthHeroLabel">2026년 12월 예상 실수령액</span>
+        <span id="monthTaxBadge" class="badge accent">세율 20%</span>
+      </div>
+      <div class="hero-val" id="monthNet">$0.00</div>
+      <div class="hero-krw" id="monthKrw">약 0원 (참고 환율 1,350원/$)</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-k">총 근무시간</div>
+          <div class="stat-v" id="monthHours">0h</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">정상 (≤40h/주)</div>
+          <div class="stat-v accent" id="monthReg">0h</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">초과 (OT)</div>
+          <div class="stat-v ot" id="monthOt">0h</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">세전 금액</div>
+          <div class="stat-v" id="monthGross">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">예상 세금</div>
+          <div class="stat-v bad" id="monthTax">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">고정 공제</div>
+          <div class="stat-v" id="monthDed">$0</div>
+        </div>
+        <div class="stat-box" id="monthMealBox" style="display:none;grid-column:span 3;">
+          <div class="stat-k" id="monthMealLabel">물값(식대)</div>
+          <div class="stat-v" style="color:var(--ok);" id="monthMeal">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="month-bar">
+        <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
+        <div class="month-title" id="monthTitle">2026년 12월</div>
+        <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="다음 달">›</button>
+      </div>
+      <div class="dow-row">
+        <div>월</div><div>화</div><div>수</div><div>목</div><div>금</div>
+        <div class="sat">토</div><div class="sun">일</div>
+      </div>
+      <div id="weeksContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LEDGER -->
+  <section class="view" id="view-ledger">
+    <div class="card">
+      <div class="hero-label">
+        <span>전체 누적 실수령액</span>
+        <span id="ledgerWeekCount" class="badge ok">0주 근무</span>
+      </div>
+      <div class="hero-val" id="totalNet">$0.00</div>
+      <div class="hero-krw" id="totalKrw">약 0원</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-k">총시간</div>
+          <div class="stat-v" id="totalHours">0h</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">정상</div>
+          <div class="stat-v accent" id="totalReg">0h</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">초과 (OT)</div>
+          <div class="stat-v ot" id="totalOt">0h</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">세전</div>
+          <div class="stat-v" id="totalGross">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">세금</div>
+          <div class="stat-v bad" id="totalTax">$0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-k">고정 공제</div>
+          <div class="stat-v" id="totalDed">$0</div>
+        </div>
+        <div class="stat-box" id="totalMealBox" style="display:none;grid-column:span 3;">
+          <div class="stat-k" id="totalMealLabel">물값(식대) 합계</div>
+          <div class="stat-v" style="color:var(--ok);" id="totalMeal">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filter-row">
+        <div class="chip-group">
+          <button type="button" class="chip active" id="filterWorkedBtn">근무 있는 주만</button>
+          <button type="button" class="chip" id="filterAllBtn">올해 전체</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="export-btn" id="ledgerImportBtn">불러오기</button>
+          <a class="export-btn" id="csvExportBtn" download="us-dba-gongsu.csv" href="#">CSV 저장</a>
+        </div>
+      </div>
+      <div id="ledgerList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SETTINGS -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2 class="section-title">DBA 시급 · 세금 기준</h2>
+      <p class="privacy-note">🔒 여기에 입력한 기록은 이 기기의 브라우저에만 저장돼요. 다른 사람 기록과 섞이지 않고, 어디로도 보내지 않아요.</p>
+      <div class="two-col">
+        <div class="field">
+          <label for="cfgRegRate">정상 시급 (주 40h까지, $)</label>
+          <input class="input" type="number" step="0.001" id="cfgRegRate">
+          <span class="hint">기본 $36.15 + 복리후생 $15.92</span>
+        </div>
+        <div class="field">
+          <label for="cfgOtRate">초과근무 시급 (OT, $)</label>
+          <input class="input" type="number" step="0.001" id="cfgOtRate">
+          <span class="hint">보통 $70.15 (세부 계산값 $70.145)</span>
+        </div>
+      </div>
+      <div class="chip-group" style="margin-bottom:14px;">
+        <button type="button" class="chip" id="otPreset7015">OT $70.15</button>
+        <button type="button" class="chip" id="otPreset70145">OT $70.145</button>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="cfgTaxRate">예상 공제 세율 (%)</label>
+          <input class="input" type="number" step="0.5" min="0" max="60" id="cfgTaxRate">
+        </div>
+        <div class="field">
+          <label for="cfgFixedDed">주당 고정 공제액 ($)</label>
+          <input class="input" type="number" step="0.01" min="0" id="cfgFixedDed">
+        </div>
+      </div>
+      <div class="chip-group" style="margin-bottom:14px;">
+        <button type="button" class="chip" data-tax="17">17%</button>
+        <button type="button" class="chip" data-tax="20">20%</button>
+        <button type="button" class="chip" data-tax="22">22%</button>
+        <button type="button" class="chip" data-tax="25">25%</button>
+      </div>
+
+      <div class="field">
+        <label for="cfgWeeklyLimit">정상 근무 기준 (주 몇 시간까지?)</label>
+        <input class="input" type="number" step="0.5" min="1" max="100" id="cfgWeeklyLimit">
+        <span class="hint">기본 40시간. 이 시간을 넘는 분량은 자동으로 초과(OT) 시급이 적용돼요.</span>
+      </div>
+
+      <div class="field">
+        <label for="cfgMealAmt">물값 · 식대 ($)</label>
+        <input class="input" type="number" step="0.01" min="0" id="cfgMealAmt" placeholder="예: 30, 50">
+        <span class="hint">0이면 표시하지 않아요. 근무한 날 또는 주 기준으로 실수령액에 자동 합산돼요.</span>
+      </div>
+      <div class="chip-group" style="margin-bottom:10px;">
+        <button type="button" class="chip active" id="mealUnitDay">일당 (근무일 ×)</button>
+        <button type="button" class="chip" id="mealUnitWeek">주당 (근무주 ×)</button>
+      </div>
+      <div class="chip-group" style="margin-bottom:14px;">
+        <button type="button" class="chip active" id="mealTaxNo">비과세 (세후에 더함)</button>
+        <button type="button" class="chip" id="mealTaxYes">과세 (세전에 포함)</button>
+      </div>
+
+      <div class="field">
+        <label for="cfgFx">참고 환율 (원 / $1)</label>
+        <input class="input" type="number" step="10" min="500" max="3000" id="cfgFx">
+        <span class="hint">실수령액 아래에 원화 감각만 보여 주는 참고 값이에요.</span>
+      </div>
+
+      <button type="button" class="btn-primary" id="saveCfgBtn">기준 저장하기</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">엑셀 기록 관리</h2>
+      <p class="subtitle" style="margin-bottom:12px;">
+        기존에 쓰던 주급 엑셀(.xlsx)이나 CSV 파일을 불러올 수 있어요.
+      </p>
+      <input type="file" id="fileImportInput" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button type="button" class="btn-primary" id="importExcelBtn" style="margin-bottom:8px;">엑셀(.xlsx · .csv) 불러오기</button>
+      <button type="button" class="btn-danger" id="clearAllBtn">기록 비우기</button>
+      <span class="hint" style="display:block;font-size:12px;color:var(--quiet);margin-top:10px;line-height:1.45;">
+        • 이 앱에서 저장한 CSV와 기존 주급 엑셀(.xlsx) 형식을 모두 지원해요.<br>
+        • 불러오기 전 날짜 수와 총 시간을 먼저 확인하고 적용해요.<br>
+        • 입력한 기록은 이 기기의 브라우저에만 저장되며, 다른 사람과 섞이지 않아요.
+      </span>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button type="button" class="nav-btn active" data-tab="calendar">달력</button>
+    <button type="button" class="nav-btn" data-tab="ledger">주급 표</button>
+    <button type="button" class="nav-btn" data-tab="settings">기준 설정</button>
+  </div>
+</nav>
+
+<!-- Day Edit Sheet -->
+<div class="backdrop" id="dayBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetDateTitle">
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheetDateTitle">12월 18일 (금)</div>
+      <button type="button" class="icon-btn" id="closeSheetBtn" aria-label="닫기">×</button>
+    </div>
+    <div class="hour-chips" id="hourChips"></div>
+    <div class="field">
+      <label for="sheetCustomHours">직접 입력 (시간)</label>
+      <input class="input" type="number" step="0.5" min="0" max="24" id="sheetCustomHours" placeholder="예: 8, 10, 12.5">
+    </div>
+    <div class="field">
+      <label for="sheetNote">메모 (선택)</label>
+      <input class="input" type="text" id="sheetNote" placeholder="예: 야간 근무, 토요일 출근">
+    </div>
+    <button type="button" class="btn-primary" id="saveDayBtn">저장</button>
+  </div>
+</div>
+
+<!-- Confirm Sheet (for reset/restore) -->
+<div class="backdrop" id="confirmBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <div class="sheet-title" id="confirmTitle">확인</div>
+      <button type="button" class="icon-btn" id="confirmCancelX" aria-label="닫기">×</button>
+    </div>
+    <p id="confirmBody" style="margin:0 0 18px;font-size:14.5px;line-height:1.5;color:var(--quiet);"></p>
+    <div class="btn-row">
+      <button type="button" class="btn-secondary" id="confirmCancelBtn">취소</button>
+      <button type="button" class="btn-primary" id="confirmOkBtn">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install Guide Sheet -->
+<div class="backdrop" id="installBackdrop">
+  <div class="sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="sheet-head">
+      <div class="sheet-title" id="installTitle">📲 홈 화면에 추가</div>
+      <button type="button" class="icon-btn" id="installCloseX" aria-label="닫기">×</button>
+    </div>
+    <div id="installGuideBody"></div>
+    <button type="button" class="btn-primary" id="installCloseBtn">확인했어요</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 누구나 빈 달력에서 시작합니다. 입력한 기록은 이 브라우저(localStorage)에만 저장됩니다.
+
+  var DEFAULT_CFG = {
+    regRate: 52.07,
+    otRate: 70.15,
+    taxRate: 20,
+    fixedDed: 0,
+    fx: 1350,
+    weeklyLimit: 40,
+    mealAmt: 0,
+    mealUnit: "day",
+    mealTaxable: false
+  };
+
+  var QUICK_HOURS = [0, 4, 6, 8, 9, 10, 12, 14, 16, 17];
+  var DOW_KO = ["월", "화", "수", "목", "금", "토", "일"];
+
+  var nowInit = new Date();
+  var state = {
+    tab: "calendar",
+    year: nowInit.getFullYear(),
+    month: nowInit.getMonth() + 1,
+    ledgerFilter: "worked",
+    editDate: null,
+    confirmAction: null
+  };
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseIso(s) {
+    var p = s.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function shortMD(d) { return (d.getMonth() + 1) + "/" + d.getDate(); }
+  function fmtUsd(v, decimals) {
+    if (decimals === undefined) decimals = 2;
+    return "$" + Number(v || 0).toLocaleString("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+  function fmtKrw(usd, fx) {
+    return "약 " + Math.round((usd || 0) * fx).toLocaleString("ko-KR") + "원";
+  }
+  function fmtHours(h) {
+    var n = Math.round(h * 100) / 100;
+    return (n % 1 === 0 ? n.toFixed(0) : String(n)) + "h";
+  }
+
+  function lsGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function getCfg() {
+    function num(key, def) {
+      var raw = lsGet(key);
+      if (raw === null || raw === "") return def;
+      var n = Number(raw);
+      return Number.isFinite(n) ? n : def;
+    }
+    return {
+      regRate: num("cfg_regRate", DEFAULT_CFG.regRate),
+      otRate: num("cfg_otRate", DEFAULT_CFG.otRate),
+      taxRate: num("cfg_taxRate", DEFAULT_CFG.taxRate),
+      fixedDed: num("cfg_fixedDed", DEFAULT_CFG.fixedDed),
+      fx: num("cfg_fx", DEFAULT_CFG.fx),
+      weeklyLimit: num("cfg_weeklyLimit", DEFAULT_CFG.weeklyLimit),
+      mealAmt: num("cfg_mealAmt", DEFAULT_CFG.mealAmt),
+      mealUnit: lsGet("cfg_mealUnit") === "week" ? "week" : "day",
+      mealTaxable: lsGet("cfg_mealTaxable") === "1"
+    };
+  }
+
+  function getDayHours(dateStr) {
+    var raw = lsGet("d_" + dateStr);
+    if (raw !== null) {
+      var n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+    return 0;
+  }
+
+  function getDayNote(dateStr) {
+    return lsGet("n_" + dateStr) || "";
+  }
+
+  function getMonday(date) {
+    var d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var day = d.getDay(); // 0=Sun..6=Sat
+    var diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return d;
+  }
+
+  function calcWeek(monday, cfg) {
+    var days = [];
+    var totalHours = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      var key = iso(d);
+      var h = getDayHours(key);
+      totalHours += h;
+      days.push({ date: d, key: key, hours: h, dow: i });
+    }
+    var reg = Math.min(cfg.weeklyLimit, totalHours);
+    var ot = Math.max(0, totalHours - reg);
+    var workedDays = days.filter(function (dy) { return dy.hours > 0; }).length;
+    var meal = 0;
+    if (cfg.mealAmt > 0 && totalHours > 0) {
+      meal = cfg.mealUnit === "week" ? cfg.mealAmt : cfg.mealAmt * workedDays;
+    }
+    var wageGross = reg * cfg.regRate + ot * cfg.otRate;
+    var gross = cfg.mealTaxable ? wageGross + meal : wageGross;
+    var tax = gross * (cfg.taxRate / 100);
+    var afterTax = gross - tax;
+    var ded = totalHours > 0 ? cfg.fixedDed : 0;
+    var net = Math.max(0, afterTax - ded + (cfg.mealTaxable ? 0 : meal));
+    var sun = days[6].date;
+    return {
+      monday: monday,
+      sunday: sun,
+      label: shortMD(monday) + " ~ " + shortMD(sun),
+      days: days,
+      workedDays: workedDays,
+      totalHours: totalHours,
+      reg: reg,
+      ot: ot,
+      meal: meal,
+      gross: gross,
+      tax: tax,
+      afterTax: afterTax,
+      ded: ded,
+      net: net
+    };
+  }
+
+  function getWeeksForMonth(year, month) {
+    var first = new Date(year, month - 1, 1);
+    var last = new Date(year, month, 0);
+    var cur = getMonday(first);
+    var list = [];
+    while (cur <= last) {
+      list.push(new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()));
+      cur.setDate(cur.getDate() + 7);
+    }
+    return list;
+  }
+
+  function getAllTrackedWeeks() {
+    var map = {};
+    // Report year: every week from Jan 1 through Dec 31 of the selected year
+    var y = state.year || new Date().getFullYear();
+    var cur = getMonday(new Date(y, 0, 1));
+    var end = getMonday(new Date(y, 11, 31));
+    while (cur <= end) {
+      map[iso(cur)] = true;
+      cur.setDate(cur.getDate() + 7);
+    }
+    // Also include any month/date saved in localStorage
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("d_") === 0 && k.length === 12) {
+          var ds = k.slice(2);
+          var h = Number(localStorage.getItem(k));
+          if (h > 0) {
+            map[iso(getMonday(parseIso(ds)))] = true;
+          }
+        }
+      }
+    } catch (e) {}
+    return Object.keys(map).sort().map(parseIso);
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 1800);
+  }
+
+  function renderHeader(cfg) {
+    document.getElementById("headerSubtitle").textContent =
+      "주 " + cfg.weeklyLimit + "h 기준 · $" + cfg.regRate.toFixed(2) + " / OT $" + (cfg.otRate % 1 === 0 ? cfg.otRate.toFixed(2) : cfg.otRate);
+    var big = lsGet("ui_bigText") === "1";
+    document.documentElement.classList.toggle("big-text", big);
+    var bigBtn = document.getElementById("bigTextBtn");
+    bigBtn.style.background = big ? "var(--key)" : "var(--fill)";
+    bigBtn.style.color = big ? "var(--on-key)" : "var(--text)";
+    var theme = lsGet("ui_theme") || "auto";
+    if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+    else document.documentElement.removeAttribute("data-theme");
+    document.getElementById("themeBtn").textContent = theme === "dark" ? "다크" : theme === "light" ? "라이트" : "자동";
+  }
+
+  function renderCalendar() {
+    var cfg = getCfg();
+    renderHeader(cfg);
+    var weeks = getWeeksForMonth(state.year, state.month).map(function (m) { return calcWeek(m, cfg); });
+    var todayKey = iso(new Date());
+
+    var mH = 0, mReg = 0, mOt = 0, mGross = 0, mTax = 0, mDed = 0, mMeal = 0, mNet = 0;
+    weeks.forEach(function (w) {
+      mH += w.totalHours; mReg += w.reg; mOt += w.ot;
+      mGross += w.gross; mTax += w.tax; mDed += w.ded; mMeal += w.meal; mNet += w.net;
+    });
+
+    document.getElementById("monthTitle").textContent = state.year + "년 " + state.month + "월";
+    document.getElementById("monthHeroLabel").textContent = state.year + "년 " + state.month + "월 (표시 주 기준)";
+    document.getElementById("monthTaxBadge").textContent = "세율 " + cfg.taxRate + "%";
+    document.getElementById("monthNet").textContent = fmtUsd(mNet, 2);
+    document.getElementById("monthKrw").textContent = fmtKrw(mNet, cfg.fx) + " (참고 환율 " + cfg.fx.toLocaleString("ko-KR") + "원/$)";
+    document.getElementById("monthHours").textContent = fmtHours(mH);
+    document.getElementById("monthReg").textContent = fmtHours(mReg);
+    document.getElementById("monthOt").textContent = fmtHours(mOt);
+    document.getElementById("monthGross").textContent = fmtUsd(mGross, 0);
+    document.getElementById("monthTax").textContent = fmtUsd(mTax, 0);
+    document.getElementById("monthDed").textContent = fmtUsd(mDed, 0);
+    var mMealBox = document.getElementById("monthMealBox");
+    if (cfg.mealAmt > 0) {
+      mMealBox.style.display = "block";
+      document.getElementById("monthMealLabel").textContent =
+        "물값(식대) · " + (cfg.mealUnit === "week" ? "주당" : "일당") + " · " + (cfg.mealTaxable ? "과세" : "비과세");
+      document.getElementById("monthMeal").textContent = fmtUsd(mMeal, 2);
+    } else {
+      mMealBox.style.display = "none";
+    }
+
+    var container = document.getElementById("weeksContainer");
+    container.innerHTML = "";
+    weeks.forEach(function (w) {
+      var block = document.createElement("div");
+      block.className = "week-block";
+
+      var head = document.createElement("div");
+      head.className = "week-head";
+      var left = document.createElement("strong");
+      left.textContent = w.label;
+      var badges = document.createElement("div");
+      badges.className = "week-badges";
+      if (w.totalHours > 0) {
+        var b1 = document.createElement("span");
+        b1.className = "badge accent";
+        b1.textContent = fmtHours(w.totalHours);
+        badges.appendChild(b1);
+      }
+      if (w.ot > 0) {
+        var b2 = document.createElement("span");
+        b2.className = "badge ot";
+        b2.textContent = "OT " + fmtHours(w.ot);
+        badges.appendChild(b2);
+      }
+      head.appendChild(left);
+      head.appendChild(badges);
+      block.appendChild(head);
+
+      var grid = document.createElement("div");
+      grid.className = "days-grid";
+      w.days.forEach(function (dy) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        var cls = "day-cell";
+        if (dy.date.getMonth() + 1 !== state.month) cls += " other-month";
+        if (dy.hours > 8) cls += " has-long";
+        else if (dy.hours > 0) cls += " has-work";
+        if (dy.key === todayKey) cls += " is-today";
+        btn.className = cls;
+
+        var dNum = document.createElement("span");
+        dNum.className = "day-num" + (dy.dow === 5 ? " sat" : dy.dow === 6 ? " sun" : "");
+        dNum.textContent = dy.date.getDate();
+
+        var dHrs = document.createElement("span");
+        dHrs.className = "day-hrs";
+        dHrs.textContent = dy.hours > 0 ? fmtHours(dy.hours) : "—";
+
+        btn.appendChild(dNum);
+        btn.appendChild(dHrs);
+        btn.addEventListener("click", function () { openDaySheet(dy.key); });
+        grid.appendChild(btn);
+      });
+      block.appendChild(grid);
+
+      if (w.totalHours > 0) {
+        var foot = document.createElement("div");
+        foot.className = "week-foot";
+        foot.innerHTML =
+          "<span>세전 " + fmtUsd(w.gross, 0) + " · 세금 " + fmtUsd(w.tax, 0) +
+          (w.meal > 0 ? " · 식대 " + fmtUsd(w.meal, 0) : "") +
+          (w.ded > 0 ? " · 공제 " + fmtUsd(w.ded, 0) : "") + "</span>" +
+          "<span class='net'>실수령 " + fmtUsd(w.net, 2) + "</span>";
+        block.appendChild(foot);
+      }
+
+      container.appendChild(block);
+    });
+  }
+
+  function renderLedger() {
+    var cfg = getCfg();
+    renderHeader(cfg);
+    var allWeeks = getAllTrackedWeeks().map(function (m) { return calcWeek(m, cfg); });
+    var workedWeeks = allWeeks.filter(function (w) { return w.totalHours > 0; });
+
+    var tH = 0, tReg = 0, tOt = 0, tGross = 0, tTax = 0, tDed = 0, tMeal = 0, tNet = 0;
+    workedWeeks.forEach(function (w) {
+      tH += w.totalHours; tReg += w.reg; tOt += w.ot;
+      tGross += w.gross; tTax += w.tax; tDed += w.ded; tMeal += w.meal; tNet += w.net;
+    });
+
+    document.getElementById("ledgerWeekCount").textContent = workedWeeks.length + "주 근무";
+    document.getElementById("totalNet").textContent = fmtUsd(tNet, 2);
+    document.getElementById("totalKrw").textContent = fmtKrw(tNet, cfg.fx);
+    document.getElementById("totalHours").textContent = fmtHours(tH);
+    document.getElementById("totalReg").textContent = fmtHours(tReg);
+    document.getElementById("totalOt").textContent = fmtHours(tOt);
+    document.getElementById("totalGross").textContent = fmtUsd(tGross, 0);
+    document.getElementById("totalTax").textContent = fmtUsd(tTax, 0);
+    document.getElementById("totalDed").textContent = fmtUsd(tDed, 0);
+    var tMealBox = document.getElementById("totalMealBox");
+    if (cfg.mealAmt > 0) {
+      tMealBox.style.display = "block";
+      document.getElementById("totalMealLabel").textContent =
+        "물값(식대) 합계 · " + (cfg.mealUnit === "week" ? "주당" : "일당") + " · " + (cfg.mealTaxable ? "과세" : "비과세");
+      document.getElementById("totalMeal").textContent = fmtUsd(tMeal, 2);
+    } else {
+      tMealBox.style.display = "none";
+    }
+
+    document.getElementById("filterWorkedBtn").classList.toggle("active", state.ledgerFilter === "worked");
+    document.getElementById("filterAllBtn").classList.toggle("active", state.ledgerFilter === "all");
+
+    var rows = state.ledgerFilter === "worked" ? workedWeeks.slice().reverse() : allWeeks.slice().reverse();
+    var list = document.getElementById("ledgerList");
+    list.innerHTML = "";
+    if (!rows.length) {
+      list.innerHTML = "<div class='empty'>기록된 주가 없어요. 달력에서 날짜를 눌러 시간을 입력해 보세요.</div>";
+    } else {
+      rows.forEach(function (w) {
+        var el = document.createElement("div");
+        el.className = "week-row-card";
+        el.innerHTML =
+          "<div class='wr-top'>" +
+            "<span class='wr-range'>" + w.label + "</span>" +
+            "<span class='wr-net'>" + fmtUsd(w.net, 2) + "</span>" +
+          "</div>" +
+          "<div class='wr-details'>" +
+            "<div class='wr-item'><span>총시간</span><strong>" + fmtHours(w.totalHours) + "</strong></div>" +
+            "<div class='wr-item'><span>정상</span><strong>" + fmtHours(w.reg) + "</strong></div>" +
+            "<div class='wr-item'><span>초과(OT)</span><strong class='" + (w.ot > 0 ? "ot" : "") + "'>" + fmtHours(w.ot) + "</strong></div>" +
+            "<div class='wr-item'><span>세전 / 세금</span><strong>" + fmtUsd(w.gross, 0) + " / " + fmtUsd(w.tax, 0) + "</strong></div>" +
+          "</div>" +
+          (w.meal > 0 ? "<div style='margin-top:6px;font-size:12px;color:var(--ok);font-weight:600;'>물값(식대) +" + fmtUsd(w.meal, 2) + " (" + (cfg.mealUnit === "week" ? "1주" : w.workedDays + "일") + ")</div>" : "");
+        list.appendChild(el);
+      });
+    }
+
+    // Build CSV blob link
+    var csvLines = [
+      "\uFEFF근무 기간,월,화,수,목,금,토,일,총시간,정상(기준),초과(OT),식대($),세전($),세금(" + cfg.taxRate + "%),고정공제($),실수령액($)"
+    ];
+    allWeeks.forEach(function (w) {
+      var ds = w.days.map(function (d) { return d.hours; });
+      csvLines.push([
+        iso(w.monday) + " ~ " + iso(w.sunday), ds[0], ds[1], ds[2], ds[3], ds[4], ds[5], ds[6],
+        w.totalHours, w.reg, w.ot, w.meal.toFixed(2),
+        w.gross.toFixed(2), w.tax.toFixed(2), w.ded.toFixed(2), w.net.toFixed(2)
+      ].join(","));
+    });
+    csvLines.push([
+      "합계", "", "", "", "", "", "", "",
+      tH, tReg, tOt, tMeal.toFixed(2), tGross.toFixed(2), tTax.toFixed(2), tDed.toFixed(2), tNet.toFixed(2)
+    ].join(","));
+    var csvText = csvLines.join("\n");
+    var a = document.getElementById("csvExportBtn");
+    if (renderLedger._url) URL.revokeObjectURL(renderLedger._url);
+    renderLedger._url = URL.createObjectURL(new Blob([csvText], { type: "text/csv;charset=utf-8;" }));
+    a.href = renderLedger._url;
+  }
+
+  function renderSettings() {
+    var cfg = getCfg();
+    renderHeader(cfg);
+    document.getElementById("cfgRegRate").value = cfg.regRate;
+    document.getElementById("cfgOtRate").value = cfg.otRate;
+    document.getElementById("cfgTaxRate").value = cfg.taxRate;
+    document.getElementById("cfgFixedDed").value = cfg.fixedDed;
+    document.getElementById("cfgWeeklyLimit").value = cfg.weeklyLimit;
+    document.getElementById("cfgMealAmt").value = cfg.mealAmt;
+    document.getElementById("mealUnitDay").classList.toggle("active", cfg.mealUnit === "day");
+    document.getElementById("mealUnitWeek").classList.toggle("active", cfg.mealUnit === "week");
+    document.getElementById("mealTaxNo").classList.toggle("active", !cfg.mealTaxable);
+    document.getElementById("mealTaxYes").classList.toggle("active", cfg.mealTaxable);
+    document.getElementById("cfgFx").value = cfg.fx;
+    document.querySelectorAll("[data-tax]").forEach(function (b) {
+      b.classList.toggle("active", Number(b.getAttribute("data-tax")) === cfg.taxRate);
+    });
+    document.getElementById("otPreset7015").classList.toggle("active", Math.abs(cfg.otRate - 70.15) < 0.0005);
+    document.getElementById("otPreset70145").classList.toggle("active", Math.abs(cfg.otRate - 70.145) < 0.0005);
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+    document.getElementById("view-" + tab).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+    });
+    if (tab === "calendar") renderCalendar();
+    else if (tab === "ledger") renderLedger();
+    else renderSettings();
+  }
+
+  function openDaySheet(dateStr) {
+    state.editDate = dateStr;
+    var d = parseIso(dateStr);
+    var dow = d.getDay() === 0 ? 6 : d.getDay() - 1;
+    document.getElementById("sheetDateTitle").textContent =
+      (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW_KO[dow] + ")";
+
+    var curH = getDayHours(dateStr);
+    var chips = document.getElementById("hourChips");
+    chips.innerHTML = "";
+    QUICK_HOURS.forEach(function (h) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "hour-chip" + (h === 0 ? " zero" : "") + (Math.abs(curH - h) < 0.001 ? " active" : "");
+      b.textContent = h === 0 ? "휴무" : h + "h";
+      b.addEventListener("click", function () {
+        document.getElementById("sheetCustomHours").value = String(h);
+        chips.querySelectorAll(".hour-chip").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+      });
+      chips.appendChild(b);
+    });
+
+    document.getElementById("sheetCustomHours").value = curH > 0 ? String(curH) : "0";
+    document.getElementById("sheetNote").value = getDayNote(dateStr);
+    document.getElementById("dayBackdrop").classList.add("open");
+  }
+
+  function closeDaySheet() {
+    document.getElementById("dayBackdrop").classList.remove("open");
+    state.editDate = null;
+  }
+
+  function openConfirm(title, body, fn) {
+    state.confirmAction = fn;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmBody").textContent = body;
+    document.getElementById("confirmBackdrop").classList.add("open");
+  }
+  function closeConfirm() {
+    document.getElementById("confirmBackdrop").classList.remove("open");
+    state.confirmAction = null;
+  }
+
+  // Bind events
+  document.querySelectorAll(".nav-btn").forEach(function (b) {
+    b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+  });
+  document.getElementById("bigTextBtn").addEventListener("click", function () {
+    var next = lsGet("ui_bigText") === "1" ? "0" : "1";
+    lsSet("ui_bigText", next);
+    renderHeader(getCfg());
+    showToast(next === "1" ? "큰 글씨 켬" : "기본 글씨로 변경");
+  });
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var cur = lsGet("ui_theme") || "auto";
+    var next = cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto";
+    lsSet("ui_theme", next);
+    renderHeader(getCfg());
+  });
+
+  document.getElementById("prevMonthBtn").addEventListener("click", function () {
+    state.month -= 1;
+    if (state.month < 1) { state.month = 12; state.year -= 1; }
+    renderCalendar();
+  });
+  document.getElementById("nextMonthBtn").addEventListener("click", function () {
+    state.month += 1;
+    if (state.month > 12) { state.month = 1; state.year += 1; }
+    renderCalendar();
+  });
+
+  document.getElementById("filterWorkedBtn").addEventListener("click", function () {
+    state.ledgerFilter = "worked";
+    renderLedger();
+  });
+  document.getElementById("filterAllBtn").addEventListener("click", function () {
+    state.ledgerFilter = "all";
+    renderLedger();
+  });
+
+  document.getElementById("closeSheetBtn").addEventListener("click", closeDaySheet);
+  document.getElementById("dayBackdrop").addEventListener("click", function (e) {
+    if (e.target === this) closeDaySheet();
+  });
+  document.getElementById("saveDayBtn").addEventListener("click", function () {
+    if (!state.editDate) return;
+    var val = Number(document.getElementById("sheetCustomHours").value);
+    if (!Number.isFinite(val) || val < 0) val = 0;
+    if (val > 24) val = 24;
+    lsSet("d_" + state.editDate, String(val));
+    var note = document.getElementById("sheetNote").value.trim();
+    if (note) lsSet("n_" + state.editDate, note);
+    else { try { localStorage.removeItem("n_" + state.editDate); } catch (e) {} }
+    closeDaySheet();
+    renderCalendar();
+    showToast(val > 0 ? fmtHours(val) + " 저장됐어요" : "휴무로 저장됐어요");
+  });
+
+  document.getElementById("otPreset7015").addEventListener("click", function () {
+    document.getElementById("cfgOtRate").value = "70.15";
+    this.classList.add("active");
+    document.getElementById("otPreset70145").classList.remove("active");
+  });
+  document.getElementById("otPreset70145").addEventListener("click", function () {
+    document.getElementById("cfgOtRate").value = "70.145";
+    this.classList.add("active");
+    document.getElementById("otPreset7015").classList.remove("active");
+  });
+  document.querySelectorAll("[data-tax]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.getElementById("cfgTaxRate").value = b.getAttribute("data-tax");
+      document.querySelectorAll("[data-tax]").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+    });
+  });
+
+  document.getElementById("mealUnitDay").addEventListener("click", function () {
+    this.classList.add("active");
+    document.getElementById("mealUnitWeek").classList.remove("active");
+    lsSet("cfg_mealUnit", "day");
+  });
+  document.getElementById("mealUnitWeek").addEventListener("click", function () {
+    this.classList.add("active");
+    document.getElementById("mealUnitDay").classList.remove("active");
+    lsSet("cfg_mealUnit", "week");
+  });
+  document.getElementById("mealTaxNo").addEventListener("click", function () {
+    this.classList.add("active");
+    document.getElementById("mealTaxYes").classList.remove("active");
+    lsSet("cfg_mealTaxable", "0");
+  });
+  document.getElementById("mealTaxYes").addEventListener("click", function () {
+    this.classList.add("active");
+    document.getElementById("mealTaxNo").classList.remove("active");
+    lsSet("cfg_mealTaxable", "1");
+  });
+  document.getElementById("saveCfgBtn").addEventListener("click", function () {
+    var reg = Number(document.getElementById("cfgRegRate").value);
+    var ot = Number(document.getElementById("cfgOtRate").value);
+    var tax = Number(document.getElementById("cfgTaxRate").value);
+    var ded = Number(document.getElementById("cfgFixedDed").value);
+    var wl = Number(document.getElementById("cfgWeeklyLimit").value);
+    var meal = Number(document.getElementById("cfgMealAmt").value);
+    var fx = Number(document.getElementById("cfgFx").value);
+    if (Number.isFinite(reg) && reg >= 0) lsSet("cfg_regRate", String(reg));
+    if (Number.isFinite(ot) && ot >= 0) lsSet("cfg_otRate", String(ot));
+    if (Number.isFinite(tax) && tax >= 0) lsSet("cfg_taxRate", String(tax));
+    if (Number.isFinite(ded) && ded >= 0) lsSet("cfg_fixedDed", String(ded));
+    if (Number.isFinite(wl) && wl > 0) lsSet("cfg_weeklyLimit", String(wl));
+    if (Number.isFinite(meal) && meal >= 0) lsSet("cfg_mealAmt", String(meal));
+    if (Number.isFinite(fx) && fx > 0) lsSet("cfg_fx", String(fx));
+    renderSettings();
+    showToast("기준이 저장됐어요");
+  });
+
+  document.getElementById("clearAllBtn").addEventListener("click", function () {
+    openConfirm("기록 비우기", "저장된 모든 근무시간 기록을 0으로 비울까요? 시급·세율 설정은 유지됩니다.", function () {
+      try {
+        var toRemove = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && (k.indexOf("d_") === 0 || k.indexOf("n_") === 0)) toRemove.push(k);
+        }
+        toRemove.forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) {}
+      renderSettings();
+      showToast("모든 기록을 비웠어요");
+    });
+  });
+
+  document.getElementById("confirmCancelX").addEventListener("click", closeConfirm);
+  document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+  document.getElementById("confirmBackdrop").addEventListener("click", function (e) {
+    if (e.target === this) closeConfirm();
+  });
+  document.getElementById("confirmOkBtn").addEventListener("click", function () {
+    var fn = state.confirmAction;
+    closeConfirm();
+    if (typeof fn === "function") fn();
+  });
+
+  // ---- Excel (.xlsx) & CSV Import ----
+  function parseCsvLine(line) {
+    var out = [], cur = "", inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function excelSerialToDate(serial) {
+    var ms = Math.round((serial - 25569) * 86400 * 1000);
+    var d = new Date(ms);
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  }
+
+  function parsePeriodStart(val) {
+    if (val === null || val === undefined) return null;
+    if (typeof val === "number" && val > 35000 && val < 70000) {
+      return excelSerialToDate(val);
+    }
+    var s = String(val).trim();
+    if (!s) return null;
+    if (/^\d{5}(\.\d+)?$/.test(s)) {
+      var n = Number(s);
+      if (n > 35000 && n < 70000) return excelSerialToDate(n);
+    }
+    var first = s.split("~")[0].trim();
+    var mFull = first.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+    if (mFull) {
+      return new Date(Number(mFull[1]), Number(mFull[2]) - 1, Number(mFull[3]));
+    }
+    var mKo = first.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    if (mKo) {
+      return new Date(state.year || new Date().getFullYear(), Number(mKo[1]) - 1, Number(mKo[2]));
+    }
+    var mShort = first.match(/^(\d{1,2})[.\-\/](\d{1,2})$/);
+    if (mShort) {
+      var y = state.year || new Date().getFullYear();
+      return new Date(y, Number(mShort[1]) - 1, Number(mShort[2]));
+    }
+    return null;
+  }
+
+  function colToIndex(ref) {
+    var letters = (ref || "").replace(/[^A-Z]/gi, "").toUpperCase();
+    var idx = 0;
+    for (var i = 0; i < letters.length; i++) {
+      idx = idx * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return idx - 1;
+  }
+
+  function addDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+
+  function extractRows(rows) {
+    var found = {};
+    var totalH = 0;
+    var dayCount = 0;
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      if (!row || !row.length) continue;
+      // Check first 3 cells for a period start / date
+      var startCol = -1, startDate = null;
+      for (var c = 0; c < Math.min(3, row.length); c++) {
+        var dt = parsePeriodStart(row[c]);
+        if (dt && !isNaN(dt.getTime()) && dt.getFullYear() >= 2020 && dt.getFullYear() <= 2040) {
+          startCol = c;
+          startDate = dt;
+          break;
+        }
+      }
+      if (!startDate) continue;
+      // Check next 7 cells (Mon..Sun)
+      var hrs = [];
+      var hasNumeric = false;
+      for (var i = 0; i < 7; i++) {
+        var raw = row[startCol + 1 + i];
+        var v = (raw === "" || raw === null || raw === undefined) ? 0 : Number(String(raw).replace(/[^0-9.\-]/g, ""));
+        if (Number.isFinite(v) && v >= 0 && v <= 24) {
+          if (raw !== "" && raw !== null && raw !== undefined && String(raw).trim() !== "") hasNumeric = true;
+          hrs.push(v);
+        } else {
+          hrs.push(0);
+        }
+      }
+      if (!hasNumeric) continue;
+      var mon = getMonday(startDate);
+      // If startDate already matches weekday range, step from startDate when it's Monday, else from Monday
+      var base = startDate.getDay() === 1 ? startDate : mon;
+      for (var d = 0; d < 7; d++) {
+        if (hrs[d] > 0) {
+          var key = iso(addDays(base, d));
+          found[key] = hrs[d];
+          totalH += hrs[d];
+          dayCount++;
+        }
+      }
+    }
+    return { records: found, days: dayCount, hours: totalH };
+  }
+
+  function unzipEntry(buf, entryName) {
+    var view = new DataView(buf);
+    var u8 = new Uint8Array(buf);
+    // Find End of Central Directory (0x06054b50)
+    var eocd = -1;
+    for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) return Promise.resolve(null);
+    var cdOffset = view.getUint32(eocd + 16, true);
+    var cdCount = view.getUint16(eocd + 10, true);
+    var td = new TextDecoder("utf-8");
+    var pos = cdOffset;
+    var target = null;
+    for (var n = 0; n < cdCount; n++) {
+      if (view.getUint32(pos, true) !== 0x02014b50) break;
+      var method = view.getUint16(pos + 10, true);
+      var compSize = view.getUint32(pos + 20, true);
+      var nameLen = view.getUint16(pos + 28, true);
+      var extraLen = view.getUint16(pos + 30, true);
+      var commentLen = view.getUint16(pos + 32, true);
+      var lfhOffset = view.getUint32(pos + 42, true);
+      var name = td.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+      if (name === entryName) {
+        target = { method: method, compSize: compSize, lfhOffset: lfhOffset };
+        break;
+      }
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+    if (!target) return Promise.resolve(null);
+    var lfh = target.lfhOffset;
+    var lNameLen = view.getUint16(lfh + 26, true);
+    var lExtraLen = view.getUint16(lfh + 28, true);
+    var dataStart = lfh + 30 + lNameLen + lExtraLen;
+    var slice = u8.subarray(dataStart, dataStart + target.compSize);
+    if (target.method === 0) {
+      return Promise.resolve(td.decode(slice));
+    }
+    if (target.method === 8 && typeof DecompressionStream !== "undefined") {
+      var ds = new DecompressionStream("deflate-raw");
+      var w = ds.writable.getWriter();
+      w.write(slice);
+      w.close();
+      return new Response(ds.readable).text();
+    }
+    return Promise.reject(new Error("이 기기 브라우저에서는 .xlsx 압축 해제를 지원하지 않아요. CSV로 저장해서 불러와 주세요."));
+  }
+
+  function parseXlsxBuffer(buf) {
+    return Promise.all([
+      unzipEntry(buf, "xl/sharedStrings.xml"),
+      unzipEntry(buf, "xl/worksheets/sheet1.xml")
+    ]).then(function (parts) {
+      var ssXml = parts[0], sheetXml = parts[1];
+      if (!sheetXml) throw new Error("엑셀 시트(sheet1.xml)를 찾지 못했어요.");
+      var dp = new DOMParser();
+      var shared = [];
+      if (ssXml) {
+        var ssDoc = dp.parseFromString(ssXml, "application/xml");
+        var sis = ssDoc.getElementsByTagName("si");
+        for (var i = 0; i < sis.length; i++) {
+          var ts = sis[i].getElementsByTagName("t");
+          var txt = "";
+          for (var j = 0; j < ts.length; j++) txt += ts[j].textContent || "";
+          shared.push(txt);
+        }
+      }
+      var doc = dp.parseFromString(sheetXml, "application/xml");
+      var rowEls = doc.getElementsByTagName("row");
+      var rows = [];
+      for (var r = 0; r < rowEls.length; r++) {
+        var rowArr = [];
+        var cells = rowEls[r].getElementsByTagName("c");
+        for (var c = 0; c < cells.length; c++) {
+          var ce = cells[c];
+          var idx = colToIndex(ce.getAttribute("r"));
+          var type = ce.getAttribute("t");
+          var val = "";
+          if (type === "inlineStr") {
+            var it = ce.getElementsByTagName("t")[0];
+            val = it ? it.textContent || "" : "";
+          } else {
+            var vEl = ce.getElementsByTagName("v")[0];
+            if (vEl) {
+              if (type === "s") val = shared[Number(vEl.textContent)] || "";
+              else val = vEl.textContent || "";
+            }
+          }
+          if (idx >= 0 && idx < 30) rowArr[idx] = val;
+        }
+        rows.push(rowArr);
+      }
+      return extractRows(rows);
+    });
+  }
+
+  function applyImportedResult(res, fileName) {
+    if (!res || res.days === 0) {
+      showToast("불러올 근무 기록을 찾지 못했어요");
+      return;
+    }
+    var dates = Object.keys(res.records).sort();
+    var rangeTxt = dates[0] + " ~ " + dates[dates.length - 1];
+    openConfirm(
+      "파일 기록 불러오기",
+      fileName + "에서 " + rangeTxt + " 기간, 총 " + res.days + "일 · " + fmtHours(res.hours) + "을 찾았어요. 현재 달력에 반영할까요?",
+      function () {
+        Object.keys(res.records).forEach(function (dtKey) {
+          lsSet("d_" + dtKey, String(res.records[dtKey]));
+        });
+        var firstD = parseIso(dates[dates.length - 1]);
+        state.year = firstD.getFullYear();
+        state.month = firstD.getMonth() + 1;
+        switchTab(state.tab);
+        showToast(res.days + "일 (" + fmtHours(res.hours) + ") 불러왔어요");
+      }
+    );
+  }
+
+  function triggerImport() {
+    var input = document.getElementById("fileImportInput");
+    input.value = "";
+    input.click();
+  }
+  document.getElementById("importExcelBtn").addEventListener("click", triggerImport);
+  document.getElementById("ledgerImportBtn").addEventListener("click", triggerImport);
+  document.getElementById("fileImportInput").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var name = file.name || "";
+    var isXlsx = /\.xlsx$/i.test(name);
+    if (isXlsx) {
+      file.arrayBuffer().then(parseXlsxBuffer).then(function (res) {
+        applyImportedResult(res, name);
+      }).catch(function (err) {
+        showToast(err && err.message ? err.message : "엑셀 파일을 읽지 못했어요");
+      });
+    } else {
+      file.text().then(function (text) {
+        var clean = text.replace(/^\uFEFF/, "");
+        var lines = clean.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+        var rows = lines.map(parseCsvLine);
+        applyImportedResult(extractRows(rows), name);
+      }).catch(function () {
+        showToast("CSV 파일을 읽지 못했어요");
+      });
+    }
+  });
+
+  // ---- Home screen install (PWA) ----
+  var deferredInstallPrompt = null;
+  var installBtn = document.getElementById("installBtn");
+  var installBackdrop = document.getElementById("installBackdrop");
+  var guideBody = document.getElementById("installGuideBody");
+
+  function isStandalone() {
+    if (window.navigator.standalone === true) return true;
+    if (!window.matchMedia) return false;
+    return window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches;
+  }
+  function syncInstallVisibility() {
+    var standalone = isStandalone();
+    document.documentElement.classList.toggle("standalone", standalone);
+    installBtn.style.display = standalone ? "none" : "";
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstallPrompt = null;
+    syncInstallVisibility();
+    closeInstallGuide();
+    showToast("홈 화면에 추가됐어요");
+  });
+  if (window.matchMedia) {
+    try {
+      var mqStandalone = window.matchMedia("(display-mode: standalone)");
+      if (mqStandalone.addEventListener) mqStandalone.addEventListener("change", syncInstallVisibility);
+      else if (mqStandalone.addListener) mqStandalone.addListener(syncInstallVisibility);
+    } catch (e) {}
+  }
+
+  function guideSteps(items) {
+    var html = "<ol class='guide-steps'>";
+    items.forEach(function (t, i) {
+      html += "<li><span class='num'>" + (i + 1) + "</span><span>" + t + "</span></li>";
+    });
+    return html + "</ol>";
+  }
+
+  function buildInstallGuide() {
+    var ua = navigator.userAgent || "";
+    var isKakao = /KAKAOTALK/i.test(ua);
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+
+    if (isKakao) {
+      return (
+        "<p class='guide-warn'>지금은 카카오톡 안에서 열었어요.<br>오른쪽 아래 <b>⋮</b> → <b>다른 브라우저로 열기</b>를 눌러 주세요!</p>" +
+        guideSteps([
+          "오른쪽 아래 <b>⋮</b> (점 세 개)를 누르세요.",
+          "<b>다른 브라우저로 열기</b>를 누르세요." + (isIOS ? " 아이폰은 <b>Safari</b>를 골라 주세요." : " <b>Chrome</b>을 골라 주세요."),
+          "새로 열린 화면에서 <b>📲 홈 화면에 추가</b> 버튼을 다시 눌러 주세요."
+        ]) +
+        "<p class='guide-tip'>카카오톡 화면 안에서는 홈 화면에 추가가 되지 않아요.</p>"
+      );
+    }
+    if (isIOS) {
+      var extra = "";
+      if (/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(ua)) {
+        extra = "<p class='guide-tip'>지금 쓰는 앱에서는 추가가 안 될 수 있어요. <b>Safari</b>에서 이 페이지를 다시 열어 주세요.</p>";
+      }
+      return (
+        "<p class='guide-lead'>아이폰은 아래 순서대로 누르면 돼요.</p>" +
+        guideSteps([
+          "아래쪽 <b>공유(네모 + 위 화살표)</b> 버튼을 누르세요.",
+          "아래로 내려서 <b>홈 화면에 추가</b>를 누르세요.",
+          "오른쪽 위 <b>추가</b>를 누르세요."
+        ]) + extra
+      );
+    }
+    if (isAndroid) {
+      return (
+        "<p class='guide-lead'>안드로이드는 아래 순서대로 누르면 돼요.</p>" +
+        guideSteps([
+          "오른쪽 위 <b>⋮</b> 메뉴를 누르세요.",
+          "<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요.",
+          "<b>추가</b>를 누르세요."
+        ]) +
+        "<p class='guide-tip'>'앱 설치'가 보이면 그걸 누르는 게 가장 좋아요.</p>"
+      );
+    }
+    return (
+      "<p class='guide-lead'>컴퓨터에서는 아래 순서대로 하면 돼요.</p>" +
+      guideSteps([
+        "주소창 오른쪽의 <b>설치 아이콘</b>을 누르거나, 오른쪽 위 <b>⋮</b> 메뉴를 누르세요.",
+        "<b>저장 및 공유</b> → <b>앱 설치</b> 또는 <b>바로가기 만들기</b>를 누르세요.",
+        "<b>설치</b>를 누르세요."
+      ]) +
+      "<p class='guide-tip'>맥(Mac) 사파리는 공유 버튼 → <b>Dock에 추가</b>를 누르면 돼요. 휴대폰에서 쓰시려면 휴대폰으로 이 페이지를 열어 주세요.</p>"
+    );
+  }
+
+  function openInstallGuide() {
+    guideBody.innerHTML = buildInstallGuide();
+    installBackdrop.classList.add("open");
+  }
+  function closeInstallGuide() {
+    installBackdrop.classList.remove("open");
+  }
+
+  installBtn.addEventListener("click", function () {
+    if (deferredInstallPrompt) {
+      var p = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      p.prompt();
+      if (p.userChoice && p.userChoice.then) {
+        p.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") {
+            syncInstallVisibility();
+            showToast("홈 화면에 추가됐어요");
+          } else {
+            openInstallGuide();
+          }
+        }).catch(function () { openInstallGuide(); });
+      }
+      return;
+    }
+    openInstallGuide();
+  });
+  document.getElementById("installCloseX").addEventListener("click", closeInstallGuide);
+  document.getElementById("installCloseBtn").addEventListener("click", closeInstallGuide);
+  installBackdrop.addEventListener("click", function (e) {
+    if (e.target === this) closeInstallGuide();
+  });
+
+  syncInstallVisibility();
+
+  // Service worker for offline use (HTTPS only)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+
+  // Initial render
+  renderCalendar();
+})();
+</script>
+</body>
+</html>
