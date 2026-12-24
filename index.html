@@ -720,6 +720,175 @@ html.big-text .guide-steps li { font-size: 19px; }
   font-weight: 600;
   line-height: 1.5;
 }
+/* ---- Multi-select (long press) ---- */
+.day-cell {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.cal-hint {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+html.big-text .cal-hint { font-size: 14px; }
+:root {
+  --sel: #0B63CE;
+  --sel-bg: #D6E8FC;
+  --sel-on: #FFFFFF;
+  --sel-ring: #0B63CE;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sel: #7CBCFF;
+    --sel-bg: rgba(104, 176, 255, 0.28);
+    --sel-on: #0B1B33;
+    --sel-ring: #7CBCFF;
+  }
+}
+html[data-theme="dark"] {
+  --sel: #7CBCFF;
+  --sel-bg: rgba(104, 176, 255, 0.28);
+  --sel-on: #0B1B33;
+  --sel-ring: #7CBCFF;
+}
+html[data-theme="light"] {
+  --sel: #0B63CE;
+  --sel-bg: #D6E8FC;
+  --sel-on: #FFFFFF;
+  --sel-ring: #0B63CE;
+}
+.day-cell.selected,
+.day-cell.selected.has-work,
+.day-cell.selected.has-long {
+  background: var(--sel-bg);
+  box-shadow: inset 0 0 0 2.5px var(--sel-ring);
+  opacity: 1;
+}
+.day-cell.selected .day-hrs { color: var(--sel); }
+.day-check {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--sel);
+  color: var(--sel-on);
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--card);
+  z-index: 2;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Bottom fixed action bar for multi-select */
+.multi-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  z-index: 25;
+  background: var(--card);
+  border-top: 1px solid var(--fill-hover);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.14);
+  padding: 10px 12px;
+}
+.multi-bar[hidden] { display: none; }
+.multi-bar-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.multi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.multi-count {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.multi-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.multi-link {
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.multi-link:active { transform: scale(0.96); background: var(--fill-hover); }
+.multi-link.cancel { color: var(--bad); background: var(--bad-bg); }
+.multi-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.multi-btn {
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.multi-btn:active { transform: scale(0.98); }
+.multi-btn.primary { background: var(--key); color: var(--on-key); }
+.multi-btn.danger { background: var(--bad-bg); color: var(--bad); }
+.multi-btn:disabled, .multi-link:disabled { opacity: 0.4; pointer-events: none; }
+html.big-text .multi-btn { font-size: 16px; }
+html.big-text .multi-count { font-size: 17px; }
+html.big-text .multi-link { font-size: 15px; }
+body.multi-active { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+body.multi-active .toast { bottom: calc(186px + env(safe-area-inset-bottom)); }
+@media (max-width: 360px) {
+  .multi-btn { font-size: 13px; }
+}
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+
 </style>
 </head>
 <body>
@@ -779,6 +948,7 @@ html.big-text .guide-steps li { font-size: 19px; }
     </div>
 
     <div class="card">
+      <p class="cal-hint" id="calHint">날짜를 짧게 누르면 1일 입력 · 꾹 누르면 여러 날짜 한 번에 수정</p>
       <div class="month-bar">
         <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
         <div class="month-title" id="monthTitle">2026년 12월</div>
@@ -942,6 +1112,24 @@ html.big-text .guide-steps li { font-size: 19px; }
   </div>
 </nav>
 
+<!-- Multi-select Action Bar (long press) -->
+<div class="multi-bar" id="multiBar" hidden>
+  <div class="multi-bar-inner">
+    <div class="multi-top">
+      <span class="multi-count" id="multiCount">0일 선택됨</span>
+      <div class="multi-quick">
+        <button type="button" class="multi-link" id="multiAllBtn">전체 선택</button>
+        <button type="button" class="multi-link" id="multiClearBtn">해제</button>
+        <button type="button" class="multi-link cancel" id="multiCancelBtn">취소</button>
+      </div>
+    </div>
+    <div class="multi-actions">
+      <button type="button" class="multi-btn primary" id="multiSetBtn">시간 입력(일괄 수정)</button>
+      <button type="button" class="multi-btn danger" id="multiDeleteBtn">선택 삭제(휴무)</button>
+    </div>
+  </div>
+</div>
+
 <!-- Day Edit Sheet -->
 <div class="backdrop" id="dayBackdrop">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetDateTitle">
@@ -959,6 +1147,30 @@ html.big-text .guide-steps li { font-size: 19px; }
       <input class="input" type="text" id="sheetNote" placeholder="예: 야간 근무, 토요일 출근">
     </div>
     <button type="button" class="btn-primary" id="saveDayBtn">저장</button>
+  </div>
+</div>
+
+<!-- Multi-day Edit Sheet (long press) -->
+<div class="backdrop" id="multiBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="multiSheetTitle">
+    <div class="sheet-head">
+      <div class="sheet-title" id="multiSheetTitle">여러 날 일괄 수정</div>
+      <button type="button" class="icon-btn" id="multiCloseBtn" aria-label="닫기">×</button>
+    </div>
+    <div class="hour-chips" id="multiHourChips"></div>
+    <div class="field">
+      <label for="multiCustomHours">직접 입력 (시간)</label>
+      <input class="input" type="number" step="0.5" min="0" max="24" id="multiCustomHours" placeholder="예: 8, 10, 12.5">
+    </div>
+    <div class="field">
+      <label for="multiNote">메모 (선택)</label>
+      <input class="input" type="text" id="multiNote" placeholder="예: 야간 근무, 토요일 출근">
+    </div>
+    <label class="check-row" for="multiNoteApply">
+      <input type="checkbox" id="multiNoteApply">
+      <span>메모도 함께 바꾸기 (체크하면 위 메모로 선택한 날짜의 메모를 모두 바꿔요. 체크 안 하면 메모는 그대로 둬요.)</span>
+    </label>
+    <button type="button" class="btn-primary" id="multiSaveBtn">선택한 날짜에 저장</button>
   </div>
 </div>
 
@@ -1019,7 +1231,9 @@ html.big-text .guide-steps li { font-size: 19px; }
     month: nowInit.getMonth() + 1,
     ledgerFilter: "worked",
     editDate: null,
-    confirmAction: null
+    confirmAction: null,
+    multiMode: false,
+    selected: {}
   };
 
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
@@ -1260,12 +1474,16 @@ html.big-text .guide-steps li { font-size: 19px; }
       w.days.forEach(function (dy) {
         var btn = document.createElement("button");
         btn.type = "button";
+        var isSel = state.multiMode && !!state.selected[dy.key];
         var cls = "day-cell";
         if (dy.date.getMonth() + 1 !== state.month) cls += " other-month";
         if (dy.hours > 8) cls += " has-long";
         else if (dy.hours > 0) cls += " has-work";
         if (dy.key === todayKey) cls += " is-today";
+        if (isSel) cls += " selected";
         btn.className = cls;
+        btn.setAttribute("data-date", dy.key);
+        if (isSel) btn.setAttribute("aria-pressed", "true");
 
         var dNum = document.createElement("span");
         dNum.className = "day-num" + (dy.dow === 5 ? " sat" : dy.dow === 6 ? " sun" : "");
@@ -1277,7 +1495,22 @@ html.big-text .guide-steps li { font-size: 19px; }
 
         btn.appendChild(dNum);
         btn.appendChild(dHrs);
-        btn.addEventListener("click", function () { openDaySheet(dy.key); });
+        if (isSel) {
+          var chk = document.createElement("span");
+          chk.className = "day-check";
+          chk.textContent = "✓";
+          btn.appendChild(chk);
+        }
+        btn.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          startPress(dy.key, e.clientX, e.clientY);
+        });
+        btn.addEventListener("touchstart", function (e) {
+          if (!e.touches || !e.touches[0]) return;
+          startPress(dy.key, e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        btn.addEventListener("click", function () { onDayClick(dy.key); });
         grid.appendChild(btn);
       });
       block.appendChild(grid);
@@ -1401,6 +1634,7 @@ html.big-text .guide-steps li { font-size: 19px; }
   }
 
   function switchTab(tab) {
+    if (tab !== "calendar" && state.multiMode) clearMultiSilent();
     state.tab = tab;
     document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
     document.getElementById("view-" + tab).classList.add("active");
@@ -1410,6 +1644,168 @@ html.big-text .guide-steps li { font-size: 19px; }
     if (tab === "calendar") renderCalendar();
     else if (tab === "ledger") renderLedger();
     else renderSettings();
+  }
+
+  // ---- Multi-select (long press) ----
+  var LONG_PRESS_MS = 450;
+  var MOVE_CANCEL_PX = 10;
+  var pressState = null;
+  var suppressNextClick = false;
+
+  function startPress(key, x, y) {
+    suppressNextClick = false;
+    if (state.multiMode) return;
+    if (pressState) return;
+    pressState = { key: key, x: x, y: y, fired: false, timer: null };
+    pressState.timer = setTimeout(function () {
+      if (!pressState || pressState.key !== key) return;
+      pressState.fired = true;
+      suppressNextClick = true;
+      enterMultiMode(key);
+    }, LONG_PRESS_MS);
+  }
+  function movePress(x, y) {
+    if (!pressState) return;
+    if (Math.abs(x - pressState.x) > MOVE_CANCEL_PX || Math.abs(y - pressState.y) > MOVE_CANCEL_PX) {
+      cancelPress();
+    }
+  }
+  function cancelPress() {
+    if (!pressState) return;
+    clearTimeout(pressState.timer);
+    pressState = null;
+  }
+  function endPress() {
+    cancelPress();
+  }
+
+  function onDayClick(key) {
+    if (suppressNextClick) { suppressNextClick = false; return; }
+    if (state.multiMode) { toggleDaySelected(key); return; }
+    openDaySheet(key);
+  }
+
+  function clearMultiSilent() {
+    state.multiMode = false;
+    state.selected = {};
+    document.body.classList.remove("multi-active");
+    closeMultiSheet();
+    updateMultiBar();
+  }
+
+  function enterMultiMode(key) {
+    state.multiMode = true;
+    state.selected = {};
+    if (key) state.selected[key] = true;
+    document.body.classList.add("multi-active");
+    updateMultiBar();
+    renderCalendar();
+  }
+
+  function exitMultiMode() {
+    clearMultiSilent();
+    renderCalendar();
+  }
+
+  function toggleDaySelected(key) {
+    if (state.selected[key]) delete state.selected[key];
+    else state.selected[key] = true;
+    updateMultiBar();
+    renderCalendar();
+  }
+
+  function selectedKeys() {
+    return Object.keys(state.selected).sort();
+  }
+
+  function monthDayKeys() {
+    var out = [];
+    getWeeksForMonth(state.year, state.month).forEach(function (m) {
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(m.getFullYear(), m.getMonth(), m.getDate() + i);
+        if (d.getFullYear() === state.year && d.getMonth() + 1 === state.month) out.push(iso(d));
+      }
+    });
+    return out;
+  }
+
+  function updateMultiBar() {
+    var bar = document.getElementById("multiBar");
+    var n = state.multiMode ? selectedKeys().length : 0;
+    if (state.multiMode) {
+      bar.removeAttribute("hidden");
+      document.getElementById("multiCount").textContent = n + "일 선택됨";
+    } else {
+      bar.setAttribute("hidden", "");
+    }
+    document.getElementById("multiSetBtn").disabled = n === 0;
+    document.getElementById("multiDeleteBtn").disabled = n === 0;
+    document.getElementById("multiClearBtn").disabled = n === 0;
+  }
+
+  function openMultiSheet() {
+    var keys = selectedKeys();
+    if (!keys.length) { showToast("날짜를 먼저 선택해 주세요"); return; }
+    document.getElementById("multiSheetTitle").textContent = keys.length + "일 일괄 수정";
+    var first = getDayHours(keys[0]);
+    var same = keys.every(function (k) { return Math.abs(getDayHours(k) - first) < 0.001; });
+    var curH = same ? first : null;
+    var chips = document.getElementById("multiHourChips");
+    chips.innerHTML = "";
+    QUICK_HOURS.forEach(function (h) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "hour-chip" + (h === 0 ? " zero" : "") + (curH !== null && Math.abs(curH - h) < 0.001 ? " active" : "");
+      b.textContent = h === 0 ? "휴무" : h + "h";
+      b.addEventListener("click", function () {
+        document.getElementById("multiCustomHours").value = String(h);
+        chips.querySelectorAll(".hour-chip").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+      });
+      chips.appendChild(b);
+    });
+    document.getElementById("multiCustomHours").value = curH === null ? "" : String(curH);
+    document.getElementById("multiNote").value = "";
+    document.getElementById("multiNoteApply").checked = false;
+    document.getElementById("multiBackdrop").classList.add("open");
+  }
+
+  function closeMultiSheet() {
+    var bd = document.getElementById("multiBackdrop");
+    if (bd) bd.classList.remove("open");
+  }
+
+  function saveMultiEdit() {
+    var keys = selectedKeys();
+    if (!keys.length) { closeMultiSheet(); return; }
+    var val = Number(document.getElementById("multiCustomHours").value);
+    if (!Number.isFinite(val) || val < 0) val = 0;
+    if (val > 24) val = 24;
+    var applyNote = document.getElementById("multiNoteApply").checked;
+    var note = document.getElementById("multiNote").value.trim();
+    keys.forEach(function (k) {
+      lsSet("d_" + k, String(val));
+      if (applyNote) {
+        if (note) lsSet("n_" + k, note);
+        else { try { localStorage.removeItem("n_" + k); } catch (e) {} }
+      }
+    });
+    var cnt = keys.length;
+    closeMultiSheet();
+    exitMultiMode();
+    showToast(cnt + "일 " + (val > 0 ? fmtHours(val) + "로" : "휴무로") + " 저장됐어요");
+  }
+
+  function deleteMultiDays() {
+    var keys = selectedKeys();
+    if (!keys.length) return;
+    keys.forEach(function (k) {
+      lsSet("d_" + k, "0");
+      try { localStorage.removeItem("n_" + k); } catch (e) {}
+    });
+    var cnt = keys.length;
+    exitMultiMode();
+    showToast(cnt + "일 기록을 비웠어요 (휴무)");
   }
 
   function openDaySheet(dateStr) {
@@ -1457,6 +1853,36 @@ html.big-text .guide-steps li { font-size: 19px; }
   }
 
   // Bind events
+  window.addEventListener("pointermove", function (e) { movePress(e.clientX, e.clientY); }, { passive: true });
+  window.addEventListener("pointerup", function () { endPress(); }, { passive: true });
+  window.addEventListener("pointercancel", function () { cancelPress(); }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (!e.touches || !e.touches[0]) return;
+    movePress(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchend", function () { endPress(); }, { passive: true });
+  window.addEventListener("touchcancel", function () { cancelPress(); }, { passive: true });
+  window.addEventListener("scroll", function () { cancelPress(); }, { passive: true, capture: true });
+  window.addEventListener("blur", function () { cancelPress(); });
+
+  document.getElementById("multiAllBtn").addEventListener("click", function () {
+    monthDayKeys().forEach(function (k) { state.selected[k] = true; });
+    updateMultiBar();
+    renderCalendar();
+  });
+  document.getElementById("multiClearBtn").addEventListener("click", function () {
+    state.selected = {};
+    updateMultiBar();
+    renderCalendar();
+  });
+  document.getElementById("multiCancelBtn").addEventListener("click", function () { exitMultiMode(); });
+  document.getElementById("multiSetBtn").addEventListener("click", openMultiSheet);
+  document.getElementById("multiDeleteBtn").addEventListener("click", deleteMultiDays);
+  document.getElementById("multiCloseBtn").addEventListener("click", closeMultiSheet);
+  document.getElementById("multiBackdrop").addEventListener("click", function (e) {
+    if (e.target === this) closeMultiSheet();
+  });
+  document.getElementById("multiSaveBtn").addEventListener("click", saveMultiEdit);
   document.querySelectorAll(".nav-btn").forEach(function (b) {
     b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
   });
@@ -1474,11 +1900,13 @@ html.big-text .guide-steps li { font-size: 19px; }
   });
 
   document.getElementById("prevMonthBtn").addEventListener("click", function () {
+    if (state.multiMode) clearMultiSilent();
     state.month -= 1;
     if (state.month < 1) { state.month = 12; state.year -= 1; }
     renderCalendar();
   });
   document.getElementById("nextMonthBtn").addEventListener("click", function () {
+    if (state.multiMode) clearMultiSilent();
     state.month += 1;
     if (state.month > 12) { state.month = 1; state.year += 1; }
     renderCalendar();

@@ -1,5 +1,5 @@
 /* DBA 미국 주급 달력 - simple offline cache (network-first for the page) */
-var CACHE = "dba-wage-calendar-v1";
+var CACHE = "dba-wage-calendar-v2";
 var ASSETS = [
   "./",
   "./index.html",
